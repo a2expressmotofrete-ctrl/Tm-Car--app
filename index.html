@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TM CAR - Sistema de Gestão</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #F5F5F0;
+            color: #1a1a1a;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #F5F5F0;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            padding: 20px 20px 0px;
+            background: #F5F5F0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+        }
+        .logo-principal {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            color: #E63946;
+        }
+        .logo-sub {
+            font-size: 10px;
+            color: #888;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 8px;
+            color: #666;
+        }
+
+        /* Layout das abas: 4 + 2 */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 16px 16px 0;
+            border-bottom: 1px solid #E0E0DB;
+        }
+
+        .tab {
+            flex: 1 1 calc(25% - 6px);
+            text-align: center;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: 500;
+            color: #888;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            background: none;
+            transition: all 0.2s;
+            min-width: 70px;
+        }
+
+        .tab.active {
+            color: #1a1a1a;
+            border-bottom-color: #1a1a1a;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .form-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #E0E0DB;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+
+        .btn-salvar {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-salvar:hover {
+            background: #333;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E0E0DB;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .search-box button {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .dashboard-card .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card .label {
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .dashboard-card.receita .value {
+            color: #2E7D32;
+        }
+
+        .dashboard-card.despesa .value {
+            color: #ff4444;
+        }
+
+        .lista-servicos-mes {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .lista-servicos-mes .titulo {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .servico-group-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #F0F0EB;
+        }
+
+        .servico-group-info .servico-nome {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .servico-group-info .quantidade {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .servico-group-valor {
+            font-weight: 600;
+            color: #2E7D32;
+            font-size: 15px;
+        }
+
+        .veiculo-item-cadastro {
+            background: #F5F5F0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .veiculo-info-cadastro strong {
+            font-size: 14px;
+        }
+
+        .btn-remove-veiculo {
+            background: none;
+            border: none;
+            color: #ff4444;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-add-veiculo {
+            background: none;
+            border: 1px dashed #ccc;
+            color: #2E7D32;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 10px;
+            width: 100%;
+            text-align: center;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px 32px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .client-list {
+            padding: 0;
+        }
+
+        .client-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .client-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .client-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .client-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2E7D32;
+        }
+
+        .cliente-info {
+            background: #F5F5F0;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .cliente-info p {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .veiculo-card {
+            background: #F5F5F0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .veiculo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .veiculo-nome {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .servico-item, .orcamento-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #E0E0DB;
+        }
+
+        .servico-info {
+            flex: 1;
+        }
+
+        .servico-info p {
+            font-size: 11px;
+            color: #888;
+        }
+
+        .servico-valor {
+            font-weight: 600;
+            color: #2E7D32;
+            margin-right: 12px;
+        }
+
+        .servico-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .servico-actions button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-wpp { color: #25D366; }
+        .btn-check { color: #2E7D32; }
+        .btn-delete { color: #ff4444; }
+        .btn-edit { color: #2196F3; }
+        .btn-convert { color: #ff9800; }
+
+        .add-servico-btn {
+            background: none;
+            border: none;
+            color: #2E7D32;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 8px 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .badge.pago {
+            background: #00c853;
+            color: white;
+        }
+
+        .badge.pendente {
+            background: #ff9800;
+            color: #000;
+        }
+
+        .badge.aprovado {
+            background: #2E7D32;
+            color: white;
+        }
+
+        .badge.recusado {
+            background: #ff4444;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: #888;
+        }
+
+        .snackbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            z-index: 1100;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-editar-cliente {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+
+        .btn-excluir-cliente {
+            background: none;
+            border: none;
+            color: #ff4444;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            width: auto;
+        }
+
+        .conta-item {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .conta-info {
+            flex: 1;
+        }
+
+        .conta-info .categoria {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .conta-info .observacao {
+            font-size: 11px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .conta-valor {
+            font-weight: 700;
+            color: #ff4444;
+            font-size: 16px;
+            margin-right: 12px;
+        }
+
+        .conta-actions button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .veiculo-select {
+            margin-top: 8px;
+        }
+
+        /* Estilos compactos para itens do orçamento */
+        .item-orcamento {
+            background: #F5F5F0;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .item-orcamento-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .item-orcamento-row select {
+            flex: 2;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .item-orcamento-row input.valor-input {
+            width: 100px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .item-orcamento-row button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-template-icon {
+            background: #2E7D32;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .complemento-input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="logo">
+                    <div class="logo-principal">TM CAR</div>
+                    <div class="logo-sub">Artur dos Santos Domiciano</div>
+                </div>
+                <button class="settings-btn" onclick="abrirConfiguracoes()">⚙️</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="mudarPagina('novoServico')">📝 Novo Serviço</div>
+            <div class="tab" onclick="mudarPagina('clientes')">👥 Clientes</div>
+            <div class="tab" onclick="mudarPagina('orcamentos')">📄 Orçamentos</div>
+            <div class="tab" onclick="mudarPagina('dashboard')">📊 Dashboard</div>
+            <div class="tab" onclick="mudarPagina('financeiro')">💰 Financeiro</div>
+            <div class="tab" onclick="mudarPagina('contas')">📋 Contas</div>
+        </div>
+
+        <!-- PÁGINA 1: NOVO SERVIÇO -->
+        <div id="pageNovoServico" class="page active">
+            <div class="form-card">
+                <div class="form-title">📝 Novo Serviço</div>
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="novoServicoNome" placeholder="Ex: Ricardo Oliveira" list="clientesList" autocomplete="off">
+                    <datalist id="clientesList"></datalist>
+                </div>
+                <div class="form-group veiculo-select" id="grupoVeiculoNovoServico" style="display: none;">
+                    <label>Veículo</label>
+                    <select id="veiculoSelecionadoServico"></select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Serviço</label>
+                    <select id="tipoServico">
+                        <option value="DUCHA">🧼 DUCHA</option>
+                        <option value="LAVAGEM">🚗 LAVAGEM</option>
+                        <option value="LAVAGEM COM CERA">✨ LAVAGEM COM CERA</option>
+                        <option value="LAVAGEM DETALHADA">🔍 LAVAGEM DETALHADA</option>
+                        <option value="HIGIENIZAÇÃO VSC">🧹 HIGIENIZAÇÃO VSC</option>
+                        <option value="POLIMENTO TÉCNICO">🛡️ POLIMENTO TÉCNICO</option>
+                        <option value="LAVAGEM DE MOTO">🏍️ LAVAGEM DE MOTO</option>
+                        <option value="LAVAGEM DETALHADA DE MOTO">🏍️✨ LAVAGEM DETALHADA DE MOTO</option>
+                        <option value="TRATAMENTO DA CASA">🏠 TRATAMENTO DA CASA</option>
+                        <option value="PINTURA">🎨 PINTURA</option>
+                        <option value="TAPEÇARIA AUTOMOTIVA">🪑 TAPEÇARIA AUTOMOTIVA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Valor (R$)</label>
+                    <input type="number" id="novoServicoValorRapido" placeholder="0,00" step="0.01">
+                </div>
+                <button class="btn-salvar" onclick="salvarServicoRapido()">✅ SALVAR SERVIÇO</button>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">📋 Histórico de Serviços</div>
+                <div id="historicoServicos"></div>
+            </div>
+        </div>
+
+        <!-- PÁGINA 2: CLIENTES -->
+        <div id="pageClientes" class="page">
+            <div class="form-card" id="formCadastroCliente">
+                <div class="form-title" id="formTitulo">➕ Adicionar Cliente</div>
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="cadastroNome" placeholder="Ex: Ricardo Oliveira">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp (com DDD)</label>
+                    <input type="tel" id="cadastroTelefone" placeholder="Ex: 11999999999">
+                </div>
+                <div class="form-title" style="margin-top: 8px; font-size: 14px;">🚗 Veículos</div>
+                <div id="veiculosCadastroLista"></div>
+                <button class="btn-add-veiculo" onclick="abrirModalAdicionarVeiculo()">+ Adicionar Veículo</button>
+                <button class="btn-salvar" style="margin-top: 16px;" id="btnSalvarCliente" onclick="cadastrarClienteCompleto()">✅ CADASTRAR CLIENTE</button>
+                <button class="btn-salvar" style="margin-top: 8px; background: #ff9800; display: none;" id="btnCancelarEdicao" onclick="cancelarEdicao()">❌ Cancelar Edição</button>
+            </div>
+            <div class="form-card">
+                <div class="form-title">🔍 Clientes Cadastrados</div>
+                <div class="search-box">
+                    <input type="text" id="buscaCliente" placeholder="Buscar cliente..." onkeyup="filtrarClientes()">
+                    <button onclick="filtrarClientes()">🔍</button>
+                </div>
+                <div id="listaClientesCadastro"></div>
+            </div>
+        </div>
+
+        <!-- PÁGINA 3: ORÇAMENTOS -->
+        <div id="pageOrcamentos" class="page">
+            <div class="form-card" style="background: #1a1a1a; color: white; text-align: center; padding: 16px;">
+                <div style="font-weight: 800; font-size: 20px;">TM CAR</div>
+                <div style="font-size: 12px; opacity: 0.8;">Rua Lincoln N 35, Jardim Revista, Suzano</div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">📝 Novo Orçamento</div>
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <input type="text" id="orcamentoClienteNome" placeholder="Digite o nome do cliente" list="clientesListOrc" autocomplete="off">
+                    <datalist id="clientesListOrc"></datalist>
+                </div>
+                <div class="form-group" id="grupoVeiculoOrcamento" style="display: none;">
+                    <label>Veículo</label>
+                    <select id="orcamentoVeiculoId">
+                        <option value="">Nenhum (serviço avulso)</option>
+                    </select>
+                </div>
+                <div class="form-title" style="font-size: 14px;">🛠️ Itens do Orçamento</div>
+                <div id="listaItensOrcamento"></div>
+                <button class="btn-add-veiculo" onclick="adicionarItemOrcamento()">+ Adicionar Item</button>
+                <div class="form-group" style="margin-top: 12px;">
+                    <label>Total: <span id="totalOrcamentoPreview">R$ 0,00</span></label>
+                </div>
+                <button class="btn-salvar" onclick="salvarOrcamento()">💾 SALVAR ORÇAMENTO</button>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">📋 Orçamentos Recentes</div>
+                <div id="listaOrcamentos"></div>
+            </div>
+        </div>
+
+        <!-- PÁGINA 4: DASHBOARD -->
+        <div id="pageDashboard" class="page">
+            <div class="dashboard-cards">
+                <div class="dashboard-card receita">
+                    <div class="icon">📈</div>
+                    <div class="label">RECEITA (ENTRADA)</div>
+                    <div class="value" id="receitaMes">R$ 0,00</div>
+                </div>
+                <div class="dashboard-card despesa">
+                    <div class="icon">📉</div>
+                    <div class="label">DESPESA (SAÍDA)</div>
+                    <div class="value" id="despesaMes">R$ 0,00</div>
+                </div>
+            </div>
+
+            <div class="lista-servicos-mes">
+                <div class="titulo">📋 Serviços Realizados (Este Mês)</div>
+                <div id="listaServicosMes"></div>
+            </div>
+        </div>
+
+        <!-- PÁGINA 5: FINANCEIRO -->
+        <div id="pageFinanceiro" class="page">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                <span style="font-size: 14px; font-weight: 600;">💰 FINANCEIRO - CLIENTES</span>
+                <span style="font-size: 12px; color: #888;" id="qtdClientesFinanceiro">0 clientes</span>
+            </div>
+            <div class="client-list" id="listaClientesFinanceiro"></div>
+        </div>
+
+        <!-- PÁGINA 6: CONTAS A PAGAR -->
+        <div id="pageContas" class="page">
+            <div class="form-card">
+                <div class="form-title">📝 Adicionar Despesa</div>
+                <div class="form-group">
+                    <label>Categoria</label>
+                    <select id="contaCategoria">
+                        <option value="Água">💧 Água</option>
+                        <option value="Luz">⚡ Luz</option>
+                        <option value="Aluguel">🏠 Aluguel</option>
+                        <option value="Internet">🌐 Internet</option>
+                        <option value="Produtos">📦 Produtos</option>
+                        <option value="Despesas">📉 Despesas</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Valor (R$)</label>
+                    <input type="number" id="contaValor" placeholder="0,00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Observação (opcional)</label>
+                    <textarea id="contaObs" rows="2" placeholder="Ex: Fatura de maio, conta de luz, material de limpeza..."></textarea>
+                </div>
+                <button class="btn-salvar" onclick="adicionarConta()">✅ ADICIONAR DESPESA</button>
+            </div>
+
+            <div class="form-card">
+                <div class="form-title">📋 Lista de Despesas (Mês Atual)</div>
+                <div id="listaContas"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ADICIONAR VEÍCULO -->
+    <div id="modalVeiculo" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Veículo</h3>
+                <button class="close-modal" onclick="fecharModalVeiculo()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Tipo do Veículo</label>
+                <select id="tipoVeiculo">
+                    <option value="Carro">🚗 Carro</option>
+                    <option value="Moto">🏍️ Moto</option>
+                    <option value="Caminhão">🚛 Caminhão</option>
+                    <option value="Outro">🚙 Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Modelo</label>
+                <input type="text" id="modeloVeiculo" placeholder="Ex: Honda Civic">
+            </div>
+            <button class="btn-salvar" onclick="salvarVeiculo()">Adicionar</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO CLIENTE -->
+    <div id="modalDetalhes" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalClienteNome"></h3>
+                <button class="close-modal" onclick="fecharModalDetalhes()">✕</button>
+            </div>
+            <div class="cliente-info">
+                <p>📱 <span id="modalClienteTelefone"></span></p>
+            </div>
+            <div id="veiculosDetalhes"></div>
+            <button class="btn-whatsapp-flutuante" id="btnWhatsappCliente" style="background: #25D366; color: white; border: none; padding: 12px; border-radius: 40px; font-weight: 500; margin-top: 16px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">📱 Enviar Fatura via WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- MODAL EDITAR SERVIÇO -->
+    <div id="modalEditarServico" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Serviço</h3>
+                <button class="close-modal" onclick="fecharModalEditarServico()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Serviço</label>
+                <select id="editarTipoServico">
+                    <option value="DUCHA">🧼 DUCHA</option>
+                    <option value="LAVAGEM">🚗 LAVAGEM</option>
+                    <option value="LAVAGEM COM CERA">✨ LAVAGEM COM CERA</option>
+                    <option value="LAVAGEM DETALHADA">🔍 LAVAGEM DETALHADA</option>
+                    <option value="HIGIENIZAÇÃO VSC">🧹 HIGIENIZAÇÃO VSC</option>
+                    <option value="POLIMENTO TÉCNICO">🛡️ POLIMENTO TÉCNICO</option>
+                    <option value="LAVAGEM DE MOTO">🏍️ LAVAGEM DE MOTO</option>
+                    <option value="LAVAGEM DETALHADA DE MOTO">🏍️✨ LAVAGEM DETALHADA DE MOTO</option>
+                    <option value="TRATAMENTO DA CASA">🏠 TRATAMENTO DA CASA</option>
+                    <option value="PINTURA">🎨 PINTURA</option>
+                    <option value="TAPEÇARIA AUTOMOTIVA">🪑 TAPEÇARIA AUTOMOTIVA</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" id="editarServicoValor" placeholder="0,00" step="0.01">
+            </div>
+            <button class="btn-salvar" onclick="salvarEdicaoServico()">Salvar Alterações</button>
+        </div>
+    </div>
+
+    <!-- MODAL NOVO SERVIÇO PARA VEÍCULO -->
+    <div id="modalNovoServico" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalNovoServicoTitulo">Novo Serviço</h3>
+                <button class="close-modal" onclick="fecharModalNovoServico()">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Serviço</label>
+                <select id="tipoServicoModal">
+                    <option value="DUCHA">🧼 DUCHA</option>
+                    <option value="LAVAGEM">🚗 LAVAGEM</option>
+                    <option value="LAVAGEM COM CERA">✨ LAVAGEM COM CERA</option>
+                    <option value="LAVAGEM DETALHADA">🔍 LAVAGEM DETALHADA</option>
+                    <option value="HIGIENIZAÇÃO VSC">🧹 HIGIENIZAÇÃO VSC</option>
+                    <option value="POLIMENTO TÉCNICO">🛡️ POLIMENTO TÉCNICO</option>
+                    <option value="LAVAGEM DE MOTO">🏍️ LAVAGEM DE MOTO</option>
+                    <option value="LAVAGEM DETALHADA DE MOTO">🏍️✨ LAVAGEM DETALHADA DE MOTO</option>
+                    <option value="TRATAMENTO DA CASA">🏠 TRATAMENTO DA CASA</option>
+                    <option value="PINTURA">🎨 PINTURA</option>
+                    <option value="TAPEÇARIA AUTOMOTIVA">🪑 TAPEÇARIA AUTOMOTIVA</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" id="novoServicoValor" placeholder="0,00" step="0.01">
+            </div>
+            <button class="btn-salvar" onclick="adicionarServico()">Adicionar</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURAÇÕES
+        // ============================================
+        const CONFIG = {
+            nomeEmpresa: "TM CAR",
+            responsavel: "Artur dos Santos Domiciano",
+            chavePix: "52.928.849/0001-23",
+            endereco: "Rua Lincoln N 35, Jardim Revista, Suzano"
+        };
+
+        // ============================================
+        // BANCO DE DADOS
+        // ============================================
+        let clientes = JSON.parse(localStorage.getItem("tmcar_clientes_final")) || [];
+        let contas = JSON.parse(localStorage.getItem("tmcar_contas_simples")) || [];
+        let orcamentos = JSON.parse(localStorage.getItem("tmcar_orcamentos")) || [];
+        let veiculosTemp = [];
+        let clienteSelecionadoId = null;
+        let veiculoSelecionadoId = null;
+        let servicoEditando = null;
+        let clienteEditandoId = null;
+        let filtroClientes = '';
+        let itensOrcamentoTemp = [];
+
+        const servicoIcones = {
+            'DUCHA': '🧼',
+            'LAVAGEM': '🚗',
+            'LAVAGEM COM CERA': '✨',
+            'LAVAGEM DETALHADA': '🔍',
+            'HIGIENIZAÇÃO VSC': '🧹',
+            'POLIMENTO TÉCNICO': '🛡️',
+            'LAVAGEM DE MOTO': '🏍️',
+            'LAVAGEM DETALHADA DE MOTO': '🏍️✨',
+            'TRATAMENTO DA CASA': '🏠',
+            'PINTURA': '🎨',
+            'TAPEÇARIA AUTOMOTIVA': '🪑'
+        };
+
+        const categoriaIcones = {
+            'Água': '💧',
+            'Luz': '⚡',
+            'Aluguel': '🏠',
+            'Internet': '🌐',
+            'Produtos': '📦',
+            'Despesas': '📉'
+        };
+
+        // ============================================
+        // TEMPLATES DE DESCRIÇÃO DOS SERVIÇOS
+        // ============================================
+        const TEMPLATES = {
+            'DUCHA': `LAVAGEM COM SHAMPOO.
+SECAGEM.
+APLICAÇÃO DE PRETINHO NOS PNEUS`,
+
+            'LAVAGEM': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+SECAGEM.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DOS VIDROS.
+LIMPEZA DO PAINEL E CONSOLE COM LIMPADOR BACTERICIDA.
+APLICAÇÃO DE REVITALIZADOR DE PLÁSTICO.
+APLICAÇÃO DE PRETINHO NOS PNEUS.`,
+
+            'LAVAGEM COM CERA': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+SECAGEM.
+APLICAÇÃO DE CERA OU COAT CERÂMICO.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DOS VIDROS.
+LIMPEZA DO PAINEL E CONSOLE COM LIMPADOR BACTERICIDA.
+APLICAÇÃO DE REVITALIZADOR DE PLÁSTICO.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+APLICAÇÃO DE PRETINHO NOS PNEUS.`,
+
+            'LAVAGEM DETALHADA': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+SECAGEM.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DO PAINEL, CONSOLE, TRILHOS DE BANCO, CANTOS DE PORTA, EMBLEMAS, FRISOS, PORTA-MALAS, BORRACHAS DAS PORTAS E ESTEPE COM LIMPADOR BACTERICIDA.
+LIMPEZA DOS VIDROS.
+REVITALIZAÇÃO DOS PLÁSTICOS INTERNOS.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+APLICAÇÃO DE SELANTE NOS PNEUS.`,
+
+            'HIGIENIZAÇÃO VSC': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+SECAGEM.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DO PAINEL, CONSOLE, TRILHOS DE BANCO, CANTOS DE PORTA, EMBLEMAS, FRISOS, PORTA-MALAS, BORRACHAS DAS PORTAS E ESTEPE COM LIMPADOR BACTERICIDA.
+LIMPEZA DOS VIDROS.
+REVITALIZAÇÃO DOS PLÁSTICOS INTERNOS.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+APLICAÇÃO DE SELANTE NOS PNEUS.
+POLIMENTO TÉCNICO (quando aplicável).`,
+
+            'POLIMENTO TÉCNICO': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO ESPECÍFICO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+DESCONTAMINAÇÃO DA PINTURA COM UTILIZAÇÃO DA CLAYBAR.
+APLICAÇÃO DE CERA E COAT CERÂMICO.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DOS VIDROS.
+LIMPEZA DO PAINEL E CONSOLE COM LIMPADOR BACTERICIDA.
+REVITALIZAÇÃO DOS PLÁSTICOS.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+APLICAÇÃO DE SELANTE NOS PNEUS.`,
+
+            'LAVAGEM DE MOTO': `LAVAGEM COM SHAMPOO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+LIMPEZA DO MOTOR.
+SECAGEM.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+LUBRIFICAÇÃO DA CORRENTE.`,
+
+            'LAVAGEM DETALHADA DE MOTO': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO.
+DESCONTAMINAÇÃO DAS RODAS.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+LIMPEZA DETALHADA DO MOTOR.
+DESCONTAMINAÇÃO DA PINTURA COM UTILIZAÇÃO DA CLAYBAR.
+APLICAÇÃO DE CERA E COAT CERÂMICO.
+REVITALIZAÇÃO DOS PLÁSTICOS.
+APLICAÇÃO DE VERNIZ NO MOTOR.
+SECAGEM.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+LUBRIFICAÇÃO DA CORRENTE.
+SELANTE NOS PNEUS.`,
+
+            'TRATAMENTO DA CASA': `PRÉ-LAVAGEM COM SHAMPOO.
+LAVAGEM COM SHAMPOO ESPECÍFICO.
+LIMPEZA DAS CAIXAS DE RODA E PNEUS.
+DESCONTAMINAÇÃO DA PINTURA COM UTILIZAÇÃO DA CLAYBAR.
+APLICAÇÃO DE CERA E COAT CERÂMICO.
+ASPIRAÇÃO E LIMPEZA DOS TAPETES.
+LIMPEZA DOS VIDROS.
+LIMPEZA DO PAINEL E CONSOLE COM LIMPADOR BACTERICIDA.
+REVITALIZAÇÃO DOS PLÁSTICOS.
+ABRILHANTAMENTO DAS CAIXAS DE RODA.
+APLICAÇÃO DE SELANTE NOS PNEUS.`,
+
+            'PINTURA': `Preparação da peça, aplicação de primer, pintura na cor original e verniz alto sólido. Finalização com polimento técnico para brilho e acabamento uniforme.`,
+
+            'TAPEÇARIA AUTOMOTIVA': `Serviço de tapeçaria focado em acabamentos internos, incluindo teto, laterais e carpete. Realizado com recuperação, fixação e revitalização dos revestimentos, corrigindo descolamentos, desgastes e imperfeições, mantendo o padrão original e melhorando o acabamento interno do veículo.`
+        };
+
+        // ============================================
+        // FUNÇÕES AUXILIARES
+        // ============================================
+        function getMesAnoAtual() {
+            const hoje = new Date();
+            return `${hoje.getMonth() + 1}/${hoje.getFullYear()}`;
+        }
+
+        function formatarMoeda(valor) {
+            return `R$ ${valor.toFixed(2)}`;
+        }
+
+        function mostrarSnackbar(mensagem) {
+            let snackbar = document.getElementById('globalSnackbar');
+            if (!snackbar) {
+                snackbar = document.createElement('div');
+                snackbar.id = 'globalSnackbar';
+                snackbar.className = 'snackbar';
+                document.body.appendChild(snackbar);
+            }
+            snackbar.textContent = mensagem;
+            snackbar.style.display = 'block';
+            setTimeout(() => {
+                snackbar.style.display = 'none';
+            }, 2000);
+        }
+
+        // ============================================
+        // CONTAS A PAGAR
+        // ============================================
+        function adicionarConta() {
+            const categoria = document.getElementById('contaCategoria').value;
+            const valor = parseFloat(document.getElementById('contaValor').value);
+            const obs = document.getElementById('contaObs').value.trim();
+
+            if (!valor || valor <= 0) {
+                mostrarSnackbar('❌ Preencha um valor maior que zero');
+                return;
+            }
+
+            contas.push({
+                id: Date.now(),
+                categoria: categoria,
+                valor: valor,
+                obs: obs,
+                mesAno: getMesAnoAtual()
+            });
+
+            localStorage.setItem("tmcar_contas_simples", JSON.stringify(contas));
+            document.getElementById('contaValor').value = '';
+            document.getElementById('contaObs').value = '';
+            mostrarSnackbar('✅ Despesa adicionada!');
+            renderizarContas();
+            renderizarDashboard();
+        }
+
+        function renderizarContas() {
+            const container = document.getElementById('listaContas');
+            const mesAnoAtual = getMesAnoAtual();
+            const contasMes = contas.filter(c => c.mesAno === mesAnoAtual);
+            if (contasMes.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Nenhuma despesa neste mês</div>';
+                return;
+            }
+            container.innerHTML = contasMes.map(conta => `
+                <div class="conta-item">
+                    <div class="conta-info">
+                        <div class="categoria">${categoriaIcones[conta.categoria]} ${conta.categoria}</div>
+                        ${conta.obs ? `<div class="observacao">📝 ${conta.obs}</div>` : ''}
+                    </div>
+                    <div class="conta-valor">R$ ${conta.valor.toFixed(2)}</div>
+                    <div class="conta-actions">
+                        <button class="btn-delete" onclick="excluirConta(${conta.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function excluirConta(id) {
+            if (confirm('🗑️ Tem certeza que deseja excluir esta despesa?')) {
+                contas = contas.filter(c => c.id != id);
+                localStorage.setItem("tmcar_contas_simples", JSON.stringify(contas));
+                mostrarSnackbar('🗑️ Despesa excluída!');
+                renderizarContas();
+                renderizarDashboard();
+            }
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+        function renderizarDashboard() {
+            const dataAtual = new Date();
+            const mesAtual = dataAtual.getMonth();
+            const anoAtual = dataAtual.getFullYear();
+            
+            let receita = 0;
+            const servicosAgrupados = {
+                'DUCHA': { quantidade: 0, valor: 0 },
+                'LAVAGEM': { quantidade: 0, valor: 0 },
+                'LAVAGEM COM CERA': { quantidade: 0, valor: 0 },
+                'LAVAGEM DETALHADA': { quantidade: 0, valor: 0 },
+                'HIGIENIZAÇÃO VSC': { quantidade: 0, valor: 0 },
+                'POLIMENTO TÉCNICO': { quantidade: 0, valor: 0 },
+                'LAVAGEM DE MOTO': { quantidade: 0, valor: 0 },
+                'LAVAGEM DETALHADA DE MOTO': { quantidade: 0, valor: 0 },
+                'TRATAMENTO DA CASA': { quantidade: 0, valor: 0 },
+                'PINTURA': { quantidade: 0, valor: 0 },
+                'TAPEÇARIA AUTOMOTIVA': { quantidade: 0, valor: 0 }
+            };
+            
+            clientes.forEach(cliente => {
+                cliente.veiculos.forEach(veiculo => {
+                    veiculo.servicos.forEach(servico => {
+                        const dataServico = new Date(servico.data);
+                        const isMesAtual = (dataServico.getMonth() === mesAtual && dataServico.getFullYear() === anoAtual);
+                        if (isMesAtual) {
+                            receita += servico.valor;
+                            if (servicosAgrupados[servico.tipoServico]) {
+                                servicosAgrupados[servico.tipoServico].quantidade++;
+                                servicosAgrupados[servico.tipoServico].valor += servico.valor;
+                            }
+                        }
+                    });
+                });
+            });
+            
+            const mesAnoAtual = getMesAnoAtual();
+            const despesa = contas.filter(c => c.mesAno === mesAnoAtual).reduce((sum, c) => sum + c.valor, 0);
+            
+            document.getElementById('receitaMes').innerHTML = `R$ ${receita.toFixed(2)}`;
+            document.getElementById('despesaMes').innerHTML = `R$ ${despesa.toFixed(2)}`;
+            
+            const container = document.getElementById('listaServicosMes');
+            const servicosComDados = Object.entries(servicosAgrupados).filter(([_, stats]) => stats.quantidade > 0);
+            if (servicosComDados.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Nenhum serviço registrado neste mês</div>';
+            } else {
+                container.innerHTML = servicosComDados.map(([nome, stats]) => `
+                    <div class="servico-group-item">
+                        <div class="servico-group-info">
+                            <div class="servico-nome">${servicoIcones[nome] || '📌'} ${nome}</div>
+                            <div class="quantidade">${stats.quantidade} serviço(s)</div>
+                        </div>
+                        <div class="servico-group-valor">R$ ${stats.valor.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ============================================
+        // ORÇAMENTOS (LAYOUT COMPACTO)
+        // ============================================
+        function atualizarDatalistClientesOrc() {
+            const datalist = document.getElementById('clientesListOrc');
+            if (datalist) {
+                datalist.innerHTML = clientes.map(c => `<option value="${c.nome}">`).join('');
+            }
+        }
+
+        function carregarVeiculosParaClienteOrc(nomeCliente) {
+            const cliente = clientes.find(c => c.nome === nomeCliente);
+            const selectVeiculo = document.getElementById('orcamentoVeiculoId');
+            const grupoVeiculo = document.getElementById('grupoVeiculoOrcamento');
+            
+            if (!cliente || !cliente.veiculos || cliente.veiculos.length === 0) {
+                grupoVeiculo.style.display = 'none';
+                selectVeiculo.innerHTML = '<option value="">Nenhum (serviço avulso)</option>';
+                return;
+            }
+            
+            grupoVeiculo.style.display = 'block';
+            selectVeiculo.innerHTML = '<option value="">Nenhum (serviço avulso)</option>' + 
+                cliente.veiculos.map(v => `<option value="${v.id}">${v.tipoIcon} ${v.modelo}</option>`).join('');
+        }
+
+        function setupClienteOrcamentoListener() {
+            const inputCliente = document.getElementById('orcamentoClienteNome');
+            inputCliente.removeEventListener('input', handleClienteOrcamentoInput);
+            inputCliente.addEventListener('input', handleClienteOrcamentoInput);
+            inputCliente.removeEventListener('blur', handleClienteOrcamentoBlur);
+            inputCliente.addEventListener('blur', handleClienteOrcamentoBlur);
+        }
+
+        function handleClienteOrcamentoInput() {
+            const nome = document.getElementById('orcamentoClienteNome').value;
+            if (nome) {
+                const clienteExistente = clientes.find(c => c.nome === nome);
+                if (clienteExistente && clienteExistente.veiculos.length > 0) {
+                    carregarVeiculosParaClienteOrc(nome);
+                } else {
+                    document.getElementById('grupoVeiculoOrcamento').style.display = 'none';
+                }
+            } else {
+                document.getElementById('grupoVeiculoOrcamento').style.display = 'none';
+            }
+        }
+
+        function handleClienteOrcamentoBlur() {
+            const nome = document.getElementById('orcamentoClienteNome').value;
+            if (nome) {
+                const clienteExistente = clientes.find(c => c.nome === nome);
+                if (clienteExistente && clienteExistente.veiculos.length > 0) {
+                    carregarVeiculosParaClienteOrc(nome);
+                } else {
+                    document.getElementById('grupoVeiculoOrcamento').style.display = 'none';
+                }
+            }
+        }
+
+        function adicionarItemOrcamento() {
+            itensOrcamentoTemp.push({
+                id: Date.now(),
+                servicoTipo: 'LAVAGEM',
+                complemento: '',
+                valor: 0
+            });
+            renderizarItensOrcamento();
+        }
+
+        function removerItemOrcamento(id) {
+            itensOrcamentoTemp = itensOrcamentoTemp.filter(i => i.id != id);
+            renderizarItensOrcamento();
+        }
+
+        function atualizarItemOrcamento(id, campo, valor) {
+            const item = itensOrcamentoTemp.find(i => i.id == id);
+            if (item) {
+                if (campo === 'servicoTipo') item.servicoTipo = valor;
+                else if (campo === 'complemento') item.complemento = valor;
+                else if (campo === 'valor') item.valor = parseFloat(valor) || 0;
+                renderizarItensOrcamento();
+            }
+        }
+
+        function preencherTemplateServico(id, servicoTipo) {
+            const item = itensOrcamentoTemp.find(i => i.id == id);
+            if (item && TEMPLATES[servicoTipo]) {
+                item.complemento = TEMPLATES[servicoTipo];
+                renderizarItensOrcamento();
+                mostrarSnackbar(`📋 Template de ${servicoTipo} inserido!`);
+            } else {
+                mostrarSnackbar('❌ Template não encontrado para este serviço');
+            }
+        }
+
+        function renderizarItensOrcamento() {
+            const container = document.getElementById('listaItensOrcamento');
+            if (itensOrcamentoTemp.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="padding: 20px;">Nenhum item adicionado</div>';
+                document.getElementById('totalOrcamentoPreview').innerText = 'R$ 0,00';
+                return;
+            }
+            let total = 0;
+            const servicosOptions = [
+                { value: 'DUCHA', label: '🧼 DUCHA' },
+                { value: 'LAVAGEM', label: '🚗 LAVAGEM' },
+                { value: 'LAVAGEM COM CERA', label: '✨ LAVAGEM COM CERA' },
+                { value: 'LAVAGEM DETALHADA', label: '🔍 LAVAGEM DETALHADA' },
+                { value: 'HIGIENIZAÇÃO VSC', label: '🧹 HIGIENIZAÇÃO VSC' },
+                { value: 'POLIMENTO TÉCNICO', label: '🛡️ POLIMENTO TÉCNICO' },
+                { value: 'LAVAGEM DE MOTO', label: '🏍️ LAVAGEM DE MOTO' },
+                { value: 'LAVAGEM DETALHADA DE MOTO', label: '🏍️✨ LAVAGEM DETALHADA DE MOTO' },
+                { value: 'TRATAMENTO DA CASA', label: '🏠 TRATAMENTO DA CASA' },
+                { value: 'PINTURA', label: '🎨 PINTURA' },
+                { value: 'TAPEÇARIA AUTOMOTIVA', label: '🪑 TAPEÇARIA AUTOMOTIVA' }
+            ];
+            container.innerHTML = itensOrcamentoTemp.map(item => {
+                total += item.valor;
+                return `
+                    <div class="item-orcamento">
+                        <div class="item-orcamento-row">
+                            <select onchange="atualizarItemOrcamento(${item.id}, 'servicoTipo', this.value)">
+                                ${servicosOptions.map(opt => `<option value="${opt.value}" ${item.servicoTipo === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                            </select>
+                            <input type="number" class="valor-input" placeholder="R$" value="${item.valor}" step="0.01" onchange="atualizarItemOrcamento(${item.id}, 'valor', this.value)">
+                            <button class="btn-template-icon" onclick="preencherTemplateServico(${item.id}, '${item.servicoTipo}')" title="Inserir template">📋</button>
+                            <button onclick="removerItemOrcamento(${item.id})" style="color:#ff4444;">🗑️</button>
+                        </div>
+                        <input type="text" class="complemento-input" placeholder="Complemento / Observações (opcional)" value="${item.complemento.replace(/"/g, '&quot;')}" onchange="atualizarItemOrcamento(${item.id}, 'complemento', this.value)">
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('totalOrcamentoPreview').innerText = formatarMoeda(total);
+        }
+
+        function salvarOrcamento() {
+            const nomeCliente = document.getElementById('orcamentoClienteNome').value.trim();
+            if (!nomeCliente) {
+                mostrarSnackbar('❌ Digite o nome do cliente');
+                return;
+            }
+            if (itensOrcamentoTemp.length === 0) {
+                mostrarSnackbar('❌ Adicione pelo menos um item ao orçamento');
+                return;
+            }
+
+            let cliente = clientes.find(c => c.nome === nomeCliente);
+            if (!cliente) {
+                cliente = {
+                    id: Date.now(),
+                    nome: nomeCliente,
+                    telefone: '',
+                    veiculos: []
+                };
+                clientes.push(cliente);
+                localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                mostrarSnackbar(`✅ Cliente "${nomeCliente}" criado automaticamente!`);
+                atualizarDatalistClientes();
+                atualizarDatalistClientesOrc();
+                renderizarListaClientesCadastro();
+                renderizarFinanceiro();
+            }
+
+            const veiculoId = document.getElementById('orcamentoVeiculoId').value || null;
+            let total = 0;
+            const itens = itensOrcamentoTemp.map(item => {
+                total += item.valor;
+                let descricaoCompleta = item.servicoTipo;
+                if (item.complemento.trim()) descricaoCompleta += `\n${item.complemento.trim()}`;
+                return {
+                    descricao: descricaoCompleta,
+                    valor: item.valor
+                };
+            });
+            const novoOrcamento = {
+                id: Date.now(),
+                clienteId: cliente.id,
+                veiculoId: veiculoId ? parseInt(veiculoId) : null,
+                data: new Date().toISOString(),
+                itens: itens,
+                total: total,
+                status: 'Pendente'
+            };
+            orcamentos.unshift(novoOrcamento);
+            localStorage.setItem("tmcar_orcamentos", JSON.stringify(orcamentos));
+            mostrarSnackbar('✅ Orçamento salvo!');
+            itensOrcamentoTemp = [];
+            renderizarItensOrcamento();
+            document.getElementById('orcamentoClienteNome').value = '';
+            document.getElementById('grupoVeiculoOrcamento').style.display = 'none';
+            renderizarListaOrcamentos();
+        }
+
+        function renderizarListaOrcamentos() {
+            const container = document.getElementById('listaOrcamentos');
+            if (orcamentos.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Nenhum orçamento criado</div>';
+                return;
+            }
+            container.innerHTML = orcamentos.map(orc => {
+                const cliente = clientes.find(c => c.id == orc.clienteId);
+                const nomeCliente = cliente ? cliente.nome : 'Cliente removido';
+                let infoVeiculo = '';
+                if (orc.veiculoId && cliente) {
+                    const veiculo = cliente.veiculos.find(v => v.id == orc.veiculoId);
+                    if (veiculo) infoVeiculo = ` • ${veiculo.tipoIcon} ${veiculo.modelo}`;
+                }
+                const dataFormatada = new Date(orc.data).toLocaleDateString('pt-BR');
+                let statusBadge = '';
+                if (orc.status === 'Pendente') statusBadge = '<span class="badge pendente">PENDENTE</span>';
+                else if (orc.status === 'Aprovado') statusBadge = '<span class="badge aprovado">APROVADO</span>';
+                else if (orc.status === 'Recusado') statusBadge = '<span class="badge recusado">RECUSADO</span>';
+                
+                const descricaoItens = orc.itens.map(i => `${i.descricao}`).join('<br>');
+                
+                return `
+                    <div class="orcamento-item" style="flex-direction: column; align-items: stretch;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <div><strong>${nomeCliente}</strong>${infoVeiculo}<br><small>${dataFormatada}</small></div>
+                            <div>${statusBadge}</div>
+                        </div>
+                        <div style="font-size: 12px; margin: 8px 0; white-space: pre-line;">${descricaoItens}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Total: ${formatarMoeda(orc.total)}</strong>
+                            <div>
+                                ${orc.status === 'Pendente' ? `<button class="btn-check" onclick="aprovarOrcamento(${orc.id})" style="background:none; border:none; font-size:18px;" title="Aprovar">✅</button>
+                                <button class="btn-delete" onclick="recusarOrcamento(${orc.id})" style="background:none; border:none; font-size:18px;" title="Recusar">❌</button>` : ''}
+                                ${orc.status === 'Aprovado' ? `<button class="btn-convert" onclick="converterOrcamentoEmServico(${orc.id})" style="background:none; border:none; font-size:18px;" title="Converter em Serviço">🔄</button>` : ''}
+                                <button class="btn-wpp" onclick="enviarOrcamentoWhatsApp(${orc.id})" style="background:none; border:none; font-size:18px;" title="Enviar WhatsApp">📱</button>
+                                <button class="btn-delete" onclick="excluirOrcamento(${orc.id})" style="background:none; border:none; font-size:18px;" title="Excluir">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function aprovarOrcamento(id) {
+            const orc = orcamentos.find(o => o.id == id);
+            if (orc) {
+                orc.status = 'Aprovado';
+                localStorage.setItem("tmcar_orcamentos", JSON.stringify(orcamentos));
+                mostrarSnackbar('✅ Orçamento aprovado! Agora pode converter em serviço.');
+                renderizarListaOrcamentos();
+            }
+        }
+
+        function recusarOrcamento(id) {
+            if (confirm('Marcar orçamento como recusado?')) {
+                const orc = orcamentos.find(o => o.id == id);
+                if (orc) {
+                    orc.status = 'Recusado';
+                    localStorage.setItem("tmcar_orcamentos", JSON.stringify(orcamentos));
+                    mostrarSnackbar('❌ Orçamento recusado.');
+                    renderizarListaOrcamentos();
+                }
+            }
+        }
+
+        function excluirOrcamento(id) {
+            if (confirm('Excluir este orçamento permanentemente?')) {
+                orcamentos = orcamentos.filter(o => o.id != id);
+                localStorage.setItem("tmcar_orcamentos", JSON.stringify(orcamentos));
+                mostrarSnackbar('🗑️ Orçamento excluído.');
+                renderizarListaOrcamentos();
+            }
+        }
+
+        function converterOrcamentoEmServico(id) {
+            const orc = orcamentos.find(o => o.id == id);
+            if (!orc || orc.status !== 'Aprovado') {
+                mostrarSnackbar('Apenas orçamentos aprovados podem ser convertidos.');
+                return;
+            }
+            const cliente = clientes.find(c => c.id == orc.clienteId);
+            if (!cliente) {
+                mostrarSnackbar('Cliente não encontrado.');
+                return;
+            }
+            let veiculoAlvo = null;
+            if (orc.veiculoId) {
+                veiculoAlvo = cliente.veiculos.find(v => v.id == orc.veiculoId);
+                if (!veiculoAlvo) {
+                    mostrarSnackbar('Veículo não encontrado.');
+                    return;
+                }
+            } else {
+                if (cliente.veiculos.length === 0) {
+                    mostrarSnackbar('Cliente não possui veículo. Cadastre um veículo primeiro.');
+                    return;
+                }
+                veiculoAlvo = cliente.veiculos[0];
+            }
+            const descricaoItens = orc.itens.map(i => `${i.descricao}`).join(', ');
+            veiculoAlvo.servicos.push({
+                id: Date.now(),
+                tipoServico: orc.itens[0].descricao.split('\n')[0],
+                valor: orc.total,
+                data: new Date().toISOString(),
+                status: 'Pendente',
+                observacao: `Orçamento convertido: ${descricaoItens}`
+            });
+            localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+            orc.status = 'Convertido';
+            localStorage.setItem("tmcar_orcamentos", JSON.stringify(orcamentos));
+            mostrarSnackbar('✅ Orçamento convertido em serviço pendente!');
+            renderizarHistoricoServicos();
+            renderizarDashboard();
+            renderizarFinanceiro();
+            renderizarListaOrcamentos();
+        }
+
+        function enviarOrcamentoWhatsApp(id) {
+            const orc = orcamentos.find(o => o.id == id);
+            if (!orc) return;
+            const cliente = clientes.find(c => c.id == orc.clienteId);
+            if (!cliente || !cliente.telefone) {
+                mostrarSnackbar('Cliente sem telefone cadastrado.');
+                return;
+            }
+            let telefone = cliente.telefone.replace(/\D/g, '');
+            if (telefone.length < 10) {
+                mostrarSnackbar('Número inválido.');
+                return;
+            }
+            const itensTexto = orc.itens.map(i => `• ${i.descricao}`).join('%0A%0A');
+            const mensagem = `Olá, ${cliente.nome}!%0A%0A📄 *ORÇAMENTO - TM CAR*%0A📍 ${CONFIG.endereco}%0A%0A${itensTexto}%0A%0A💰 *TOTAL: ${formatarMoeda(orc.total)}*%0A%0A⏳ Válido por 7 dias.%0A%0A🚗 Agradecemos a preferência!`;
+            window.open(`https://wa.me/55${telefone}?text=${mensagem}`, '_blank');
+            mostrarSnackbar('📱 Abrindo WhatsApp...');
+        }
+
+        // ============================================
+        // FUNÇÕES DE CLIENTES E SERVIÇOS (NOVO SERVIÇO, CLIENTES, ETC.)
+        // ============================================
+        function mudarPagina(pagina) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            
+            if (pagina === 'novoServico') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('pageNovoServico').classList.add('active');
+                renderizarHistoricoServicos();
+                atualizarDatalistClientes();
+            } else if (pagina === 'clientes') {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('pageClientes').classList.add('active');
+                renderizarListaClientesCadastro();
+            } else if (pagina === 'orcamentos') {
+                document.querySelector('.tab:nth-child(3)').classList.add('active');
+                document.getElementById('pageOrcamentos').classList.add('active');
+                atualizarDatalistClientesOrc();
+                renderizarListaOrcamentos();
+                setupClienteOrcamentoListener();
+            } else if (pagina === 'dashboard') {
+                document.querySelector('.tab:nth-child(4)').classList.add('active');
+                document.getElementById('pageDashboard').classList.add('active');
+                renderizarDashboard();
+            } else if (pagina === 'financeiro') {
+                document.querySelector('.tab:nth-child(5)').classList.add('active');
+                document.getElementById('pageFinanceiro').classList.add('active');
+                renderizarFinanceiro();
+            } else {
+                document.querySelector('.tab:nth-child(6)').classList.add('active');
+                document.getElementById('pageContas').classList.add('active');
+                renderizarContas();
+            }
+        }
+
+        function atualizarDatalistClientes() {
+            const datalist = document.getElementById('clientesList');
+            if (datalist) {
+                datalist.innerHTML = clientes.map(cliente => `<option value="${cliente.nome}">`).join('');
+            }
+            const inputNome = document.getElementById('novoServicoNome');
+            inputNome.removeEventListener('input', handleClienteSelecionado);
+            inputNome.addEventListener('input', handleClienteSelecionado);
+            inputNome.removeEventListener('blur', handleClienteSelecionado);
+            inputNome.addEventListener('blur', function() {
+                if (inputNome.value) carregarVeiculosDoCliente(inputNome.value);
+            });
+        }
+
+        function handleClienteSelecionado() {
+            const nome = document.getElementById('novoServicoNome').value;
+            if (nome) {
+                carregarVeiculosDoCliente(nome);
+            } else {
+                document.getElementById('grupoVeiculoNovoServico').style.display = 'none';
+            }
+        }
+
+        function carregarVeiculosDoCliente(nomeCliente) {
+            const cliente = clientes.find(c => c.nome === nomeCliente);
+            const selectVeiculo = document.getElementById('veiculoSelecionadoServico');
+            const grupoDiv = document.getElementById('grupoVeiculoNovoServico');
+            
+            if (!cliente || !cliente.veiculos || cliente.veiculos.length === 0) {
+                grupoDiv.style.display = 'none';
+                selectVeiculo.innerHTML = '';
+                return;
+            }
+            
+            if (cliente.veiculos.length === 1) {
+                grupoDiv.style.display = 'none';
+            } else {
+                grupoDiv.style.display = 'block';
+                selectVeiculo.innerHTML = '<option value="">Selecione um veículo</option>' + 
+                    cliente.veiculos.map(veiculo => `<option value="${veiculo.id}">${veiculo.tipoIcon} ${veiculo.modelo}</option>`).join('');
+            }
+        }
+
+        function salvarServicoRapido() {
+            const nome = document.getElementById('novoServicoNome').value.trim();
+            const tipoServico = document.getElementById('tipoServico').value;
+            const valor = parseFloat(document.getElementById('novoServicoValorRapido').value);
+            const veiculoIdSelecionado = document.getElementById('veiculoSelecionadoServico').value;
+
+            if (!nome || !valor) {
+                mostrarSnackbar('❌ Preencha todos os campos');
+                return;
+            }
+
+            let clienteExistente = clientes.find(c => c.nome === nome);
+            if (!clienteExistente) {
+                mostrarSnackbar('❌ Cliente não encontrado. Cadastre na aba CLIENTES');
+                return;
+            }
+            
+            let veiculoDestino = null;
+            if (clienteExistente.veiculos.length > 1 && !veiculoIdSelecionado) {
+                mostrarSnackbar('❌ Selecione o veículo para este serviço');
+                return;
+            }
+            
+            if (clienteExistente.veiculos.length === 1) {
+                veiculoDestino = clienteExistente.veiculos[0];
+            } else {
+                veiculoDestino = clienteExistente.veiculos.find(v => v.id == veiculoIdSelecionado);
+                if (!veiculoDestino) {
+                    mostrarSnackbar('❌ Veículo inválido');
+                    return;
+                }
+            }
+            
+            veiculoDestino.servicos.push({
+                id: Date.now(),
+                tipoServico: tipoServico,
+                valor: valor,
+                data: new Date().toISOString(),
+                status: 'Pendente'
+            });
+            
+            localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+            
+            document.getElementById('novoServicoNome').value = '';
+            document.getElementById('tipoServico').value = 'LAVAGEM';
+            document.getElementById('novoServicoValorRapido').value = '';
+            document.getElementById('grupoVeiculoNovoServico').style.display = 'none';
+            document.getElementById('veiculoSelecionadoServico').innerHTML = '';
+            
+            mostrarSnackbar('✅ Serviço registrado!');
+            renderizarHistoricoServicos();
+            renderizarDashboard();
+            renderizarFinanceiro();
+            atualizarDatalistClientes();
+            atualizarDatalistClientesOrc();
+        }
+
+        function renderizarHistoricoServicos() {
+            const container = document.getElementById('historicoServicos');
+            if (!container) return;
+            
+            let todosServicos = [];
+            clientes.forEach(cliente => {
+                cliente.veiculos.forEach(veiculo => {
+                    veiculo.servicos.forEach(servico => {
+                        todosServicos.push({
+                            ...servico,
+                            clienteId: cliente.id,
+                            veiculoId: veiculo.id,
+                            clienteNome: cliente.nome,
+                            modelo: veiculo.modelo
+                        });
+                    });
+                });
+            });
+            
+            todosServicos.sort((a, b) => new Date(b.data) - new Date(a.data));
+            
+            if (todosServicos.length === 0) {
+                container.innerHTML = '<div class="empty-state">📭 Nenhum serviço cadastrado</div>';
+                return;
+            }
+            
+            container.innerHTML = todosServicos.map(s => `
+                <div class="servico-item">
+                    <div class="servico-info">
+                        <strong>${s.clienteNome}</strong>
+                        <p>${servicoIcones[s.tipoServico] || '📌'} ${s.tipoServico} • ${s.modelo}</p>
+                        <p style="font-size: 10px">${new Date(s.data).toLocaleDateString('pt-BR')}</p>
+                    </div>
+                    <div class="servico-valor">R$ ${s.valor.toFixed(2)}</div>
+                    <div class="servico-actions">
+                        <button class="btn-edit" onclick="abrirModalEditarServico('${s.clienteId}', '${s.veiculoId}', '${s.id}')">✏️</button>
+                        <button class="btn-delete" onclick="excluirServico('${s.clienteId}', '${s.veiculoId}', '${s.id}')">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function excluirServico(clienteId, veiculoId, servicoId) {
+            if (confirm('🗑️ Tem certeza que deseja excluir este serviço?')) {
+                const clienteIndex = clientes.findIndex(c => c.id == clienteId);
+                if (clienteIndex !== -1) {
+                    const veiculoIndex = clientes[clienteIndex].veiculos.findIndex(v => v.id == veiculoId);
+                    if (veiculoIndex !== -1) {
+                        const servicoIndex = clientes[clienteIndex].veiculos[veiculoIndex].servicos.findIndex(s => s.id == servicoId);
+                        if (servicoIndex !== -1) {
+                            clientes[clienteIndex].veiculos[veiculoIndex].servicos.splice(servicoIndex, 1);
+                            localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                            mostrarSnackbar('🗑️ Serviço excluído!');
+                            renderizarHistoricoServicos();
+                            renderizarDashboard();
+                            renderizarFinanceiro();
+                            renderizarListaClientesCadastro();
+                            atualizarDatalistClientes();
+                            atualizarDatalistClientesOrc();
+                            if (document.getElementById('modalDetalhes').classList.contains('active')) {
+                                fecharModalDetalhes();
+                                setTimeout(() => abrirDetalhesCliente(clienteId), 100);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function abrirModalEditarServico(clienteId, veiculoId, servicoId) {
+            const cliente = clientes.find(c => c.id == clienteId);
+            if (!cliente) return;
+            const veiculo = cliente.veiculos.find(v => v.id == veiculoId);
+            if (!veiculo) return;
+            const servico = veiculo.servicos.find(s => s.id == servicoId);
+            
+            if (servico) {
+                servicoEditando = { clienteId, veiculoId, servicoId };
+                document.getElementById('editarTipoServico').value = servico.tipoServico;
+                document.getElementById('editarServicoValor').value = servico.valor.toFixed(2);
+                document.getElementById('modalEditarServico').classList.add('active');
+            }
+        }
+
+        function salvarEdicaoServico() {
+            if (!servicoEditando) return;
+            const novoTipo = document.getElementById('editarTipoServico').value;
+            const novoValor = parseFloat(document.getElementById('editarServicoValor').value);
+            if (!novoValor || novoValor <= 0) {
+                mostrarSnackbar('Preencha um valor válido');
+                return;
+            }
+            
+            const cliente = clientes.find(c => c.id == servicoEditando.clienteId);
+            if (cliente) {
+                const veiculo = cliente.veiculos.find(v => v.id == servicoEditando.veiculoId);
+                if (veiculo) {
+                    const servico = veiculo.servicos.find(s => s.id == servicoEditando.servicoId);
+                    if (servico) {
+                        servico.tipoServico = novoTipo;
+                        servico.valor = novoValor;
+                        localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                        mostrarSnackbar('✅ Serviço atualizado!');
+                        fecharModalEditarServico();
+                        renderizarHistoricoServicos();
+                        renderizarDashboard();
+                        renderizarFinanceiro();
+                        renderizarListaClientesCadastro();
+                        atualizarDatalistClientes();
+                        atualizarDatalistClientesOrc();
+                        if (document.getElementById('modalDetalhes').classList.contains('active')) {
+                            abrirDetalhesCliente(servicoEditando.clienteId);
+                        }
+                    }
+                }
+            }
+        }
+
+        function renderizarFinanceiro() {
+            const container = document.getElementById('listaClientesFinanceiro');
+            document.getElementById('qtdClientesFinanceiro').innerText = `${clientes.length} clientes`;
+            if (clientes.length === 0) {
+                container.innerHTML = '<div class="empty-state">✨ Nenhum cliente cadastrado</div>';
+                return;
+            }
+            
+            const clientesComTotal = clientes.map(cliente => {
+                let totalCliente = 0;
+                cliente.veiculos.forEach(veiculo => {
+                    veiculo.servicos.forEach(servico => {
+                        if (servico.status === 'Pendente') totalCliente += servico.valor;
+                    });
+                });
+                return { cliente, totalCliente };
+            });
+            clientesComTotal.sort((a, b) => a.cliente.nome.localeCompare(b.cliente.nome));
+            container.innerHTML = clientesComTotal.map(item => `
+                <div class="client-card" onclick="abrirDetalhesCliente(${item.cliente.id})">
+                    <span class="client-name">${item.cliente.nome}</span>
+                    <span class="client-total">R$ ${item.totalCliente.toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        function abrirDetalhesCliente(clienteId) {
+            clienteSelecionadoId = clienteId;
+            const cliente = clientes.find(c => c.id == clienteId);
+            if (!cliente) return;
+            
+            document.getElementById('modalClienteNome').innerText = cliente.nome;
+            document.getElementById('modalClienteTelefone').innerText = cliente.telefone;
+            document.getElementById('btnWhatsappCliente').onclick = () => enviarWhatsApp(cliente);
+            
+            const container = document.getElementById('veiculosDetalhes');
+            container.innerHTML = cliente.veiculos.map(veiculo => {
+                const pendentes = veiculo.servicos.filter(s => s.status === 'Pendente');
+                const pagos = veiculo.servicos.filter(s => s.status === 'Pago');
+                const totalPendente = pendentes.reduce((sum, s) => sum + s.valor, 0);
+                
+                let servicosHtml = '';
+                if (pendentes.length > 0) {
+                    servicosHtml += `<div style="margin: 8px 0 4px;"><span class="badge pendente">PENDENTES</span></div>`;
+                    pendentes.forEach(servico => {
+                        servicosHtml += `
+                            <div class="servico-item">
+                                <div class="servico-info">
+                                    <p>${servicoIcones[servico.tipoServico] || '📌'} ${servico.tipoServico} • ${new Date(servico.data).toLocaleDateString('pt-BR')}</p>
+                                </div>
+                                <div class="servico-valor">R$ ${servico.valor.toFixed(2)}</div>
+                                <div class="servico-actions">
+                                    <button class="btn-wpp" onclick="enviarWhatsAppServico(${cliente.id}, ${veiculo.id}, ${servico.id})">📱</button>
+                                    <button class="btn-edit" onclick="abrirModalEditarServico(${cliente.id}, ${veiculo.id}, ${servico.id})">✏️</button>
+                                    <button class="btn-check" onclick="marcarComoPago(${cliente.id}, ${veiculo.id}, ${servico.id})">✅</button>
+                                    <button class="btn-delete" onclick="excluirServico(${cliente.id}, ${veiculo.id}, ${servico.id})">🗑️</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                if (pagos.length > 0) {
+                    servicosHtml += `<div style="margin: 12px 0 4px;"><span class="badge pago">PAGOS</span></div>`;
+                    pagos.forEach(servico => {
+                        servicosHtml += `
+                            <div class="servico-item" style="opacity: 0.7;">
+                                <div class="servico-info">
+                                    <p>${servicoIcones[servico.tipoServico] || '📌'} ${servico.tipoServico} • ${new Date(servico.data).toLocaleDateString('pt-BR')}</p>
+                                </div>
+                                <div class="servico-valor">R$ ${servico.valor.toFixed(2)}</div>
+                                <div class="servico-actions">
+                                    <span class="badge pago">PAGO</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                if (veiculo.servicos.length === 0) {
+                    servicosHtml = '<div class="empty-state">📭 Nenhum serviço cadastrado</div>';
+                }
+                return `
+                    <div class="veiculo-card">
+                        <div class="veiculo-header">
+                            <span class="veiculo-nome">${veiculo.tipoIcon} ${veiculo.modelo}</span>
+                        </div>
+                        <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Total pendente: R$ ${totalPendente.toFixed(2)}</div>
+                        ${servicosHtml}
+                        <button class="add-servico-btn" onclick="abrirModalNovoServico(${veiculo.id})">+ Adicionar Serviço</button>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('modalDetalhes').classList.add('active');
+        }
+
+        function marcarComoPago(clienteId, veiculoId, servicoId) {
+            const cliente = clientes.find(c => c.id == clienteId);
+            if (cliente) {
+                const veiculo = cliente.veiculos.find(v => v.id == veiculoId);
+                if (veiculo) {
+                    const servico = veiculo.servicos.find(s => s.id == servicoId);
+                    if (servico) {
+                        servico.status = 'Pago';
+                        localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                        mostrarSnackbar('💰 Serviço marcado como PAGO!');
+                        renderizarHistoricoServicos();
+                        renderizarDashboard();
+                        renderizarFinanceiro();
+                        abrirDetalhesCliente(clienteId);
+                    }
+                }
+            }
+        }
+
+        function enviarWhatsAppServico(clienteId, veiculoId, servicoId) {
+            const cliente = clientes.find(c => c.id == clienteId);
+            if (!cliente) return;
+            const veiculo = cliente.veiculos.find(v => v.id == veiculoId);
+            const servico = veiculo.servicos.find(s => s.id == servicoId);
+            let telefone = cliente.telefone.replace(/\D/g, '');
+            if (telefone.length < 10) {
+                mostrarSnackbar('❌ Número de telefone inválido');
+                return;
+            }
+            const mensagem = `Olá, ${cliente.nome}! %0A%0A📋 SERVIÇO REALIZADO:%0A• ${servico.tipoServico} (${veiculo.modelo}): R$ ${servico.valor.toFixed(2)}%0A%0A💰 TOTAL: R$ ${servico.valor.toFixed(2)}%0A%0A💳 Chave Pix (CNPJ): ${CONFIG.chavePix}%0A%0A🚗 ${CONFIG.nomeEmpresa}`;
+            window.open(`https://wa.me/55${telefone}?text=${mensagem}`, '_blank');
+            mostrarSnackbar('📱 Abrindo WhatsApp...');
+        }
+
+        function enviarWhatsApp(cliente) {
+            let telefone = cliente.telefone.replace(/\D/g, '');
+            if (telefone.length < 10) {
+                mostrarSnackbar('❌ Número de telefone inválido');
+                return;
+            }
+            let totalPendente = 0;
+            let listaServicos = [];
+            cliente.veiculos.forEach(veiculo => {
+                veiculo.servicos.forEach(servico => {
+                    if (servico.status === 'Pendente') {
+                        totalPendente += servico.valor;
+                        listaServicos.push(`• ${servico.tipoServico} (${veiculo.modelo}): R$ ${servico.valor.toFixed(2)}`);
+                    }
+                });
+            });
+            const mensagem = `Olá, ${cliente.nome}! %0A%0A📋 SERVIÇOS REALIZADOS:%0A${listaServicos.join('%0A')}%0A%0A💰 TOTAL: R$ ${totalPendente.toFixed(2)}%0A%0A💳 Chave Pix (CNPJ): ${CONFIG.chavePix}%0A%0A🚗 ${CONFIG.nomeEmpresa}`;
+            window.open(`https://wa.me/55${telefone}?text=${mensagem}`, '_blank');
+            mostrarSnackbar('📱 Abrindo WhatsApp...');
+        }
+
+        function adicionarServico() {
+            const tipoServico = document.getElementById('tipoServicoModal').value;
+            const valor = parseFloat(document.getElementById('novoServicoValor').value);
+            if (!valor || valor <= 0) {
+                mostrarSnackbar('Preencha um valor válido');
+                return;
+            }
+            const cliente = clientes.find(c => c.id == clienteSelecionadoId);
+            if (cliente) {
+                const veiculo = cliente.veiculos.find(v => v.id == veiculoSelecionadoId);
+                if (veiculo) {
+                    veiculo.servicos.push({
+                        id: Date.now(),
+                        tipoServico: tipoServico,
+                        valor: valor,
+                        data: new Date().toISOString(),
+                        status: 'Pendente'
+                    });
+                    localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                    document.getElementById('novoServicoValor').value = '';
+                    fecharModalNovoServico();
+                    mostrarSnackbar('✅ Serviço adicionado!');
+                    renderizarHistoricoServicos();
+                    renderizarDashboard();
+                    renderizarFinanceiro();
+                    abrirDetalhesCliente(clienteSelecionadoId);
+                }
+            }
+        }
+
+        function abrirModalNovoServico(veiculoId) {
+            veiculoSelecionadoId = veiculoId;
+            document.getElementById('tipoServicoModal').value = 'LAVAGEM';
+            document.getElementById('novoServicoValor').value = '';
+            document.getElementById('modalNovoServico').classList.add('active');
+        }
+
+        function filtrarClientes() {
+            filtroClientes = document.getElementById('buscaCliente').value.toLowerCase();
+            renderizarListaClientesCadastro();
+        }
+
+        function renderizarListaClientesCadastro() {
+            const container = document.getElementById('listaClientesCadastro');
+            let clientesFiltrados = clientes;
+            if (filtroClientes) {
+                clientesFiltrados = clientes.filter(c => c.nome.toLowerCase().includes(filtroClientes));
+            }
+            if (clientesFiltrados.length === 0) {
+                container.innerHTML = '<div class="empty-state">✨ Nenhum cliente encontrado</div>';
+                return;
+            }
+            container.innerHTML = clientesFiltrados.map(cliente => `
+                <div class="client-card" style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                    <span class="client-name">${cliente.nome}</span>
+                    <div>
+                        <button class="btn-editar-cliente" onclick="editarCliente(${cliente.id})">✏️ Editar</button>
+                        <button class="btn-excluir-cliente" onclick="excluirCliente(${cliente.id})" title="Excluir cliente">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editarCliente(clienteId) {
+            const cliente = clientes.find(c => c.id == clienteId);
+            if (!cliente) return;
+            clienteEditandoId = clienteId;
+            document.getElementById('formTitulo').innerHTML = '✏️ Editar Cliente';
+            document.getElementById('cadastroNome').value = cliente.nome;
+            document.getElementById('cadastroTelefone').value = cliente.telefone;
+            veiculosTemp = JSON.parse(JSON.stringify(cliente.veiculos));
+            renderizarVeiculosCadastro();
+            document.getElementById('btnSalvarCliente').innerHTML = '✅ ATUALIZAR CLIENTE';
+            document.getElementById('btnCancelarEdicao').style.display = 'block';
+        }
+
+        function cancelarEdicao() {
+            clienteEditandoId = null;
+            document.getElementById('formTitulo').innerHTML = '➕ Adicionar Cliente';
+            document.getElementById('cadastroNome').value = '';
+            document.getElementById('cadastroTelefone').value = '';
+            veiculosTemp = [];
+            renderizarVeiculosCadastro();
+            document.getElementById('btnSalvarCliente').innerHTML = '✅ CADASTRAR CLIENTE';
+            document.getElementById('btnCancelarEdicao').style.display = 'none';
+        }
+
+        function abrirModalAdicionarVeiculo() {
+            document.getElementById('tipoVeiculo').value = 'Carro';
+            document.getElementById('modeloVeiculo').value = '';
+            document.getElementById('modalVeiculo').classList.add('active');
+        }
+
+        function fecharModalVeiculo() {
+            document.getElementById('modalVeiculo').classList.remove('active');
+        }
+
+        function salvarVeiculo() {
+            const tipo = document.getElementById('tipoVeiculo').value;
+            const modelo = document.getElementById('modeloVeiculo').value.trim();
+            let tipoIcon = tipo === 'Moto' ? '🏍️' : (tipo === 'Caminhão' ? '🚛' : '🚗');
+            if (!modelo) {
+                mostrarSnackbar('Preencha o modelo do veículo');
+                return;
+            }
+            veiculosTemp.push({
+                id: Date.now(),
+                tipo: tipo,
+                tipoIcon: tipoIcon,
+                modelo: modelo,
+                servicos: []
+            });
+            renderizarVeiculosCadastro();
+            fecharModalVeiculo();
+            mostrarSnackbar('✅ Veículo adicionado!');
+        }
+
+        function renderizarVeiculosCadastro() {
+            const container = document.getElementById('veiculosCadastroLista');
+            if (veiculosTemp.length === 0) {
+                container.innerHTML = '<div class="empty-state" style="padding: 20px;">Nenhum veículo adicionado</div>';
+                return;
+            }
+            container.innerHTML = veiculosTemp.map(veiculo => `
+                <div class="veiculo-item-cadastro">
+                    <div class="veiculo-info-cadastro">
+                        <strong>${veiculo.tipoIcon} ${veiculo.modelo}</strong>
+                    </div>
+                    <div class="veiculo-actions">
+                        <button class="btn-remove-veiculo" onclick="removerVeiculoTemp(${veiculo.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removerVeiculoTemp(id) {
+            veiculosTemp = veiculosTemp.filter(v => v.id != id);
+            renderizarVeiculosCadastro();
+        }
+
+        function cadastrarClienteCompleto() {
+            const nome = document.getElementById('cadastroNome').value.trim();
+            const telefone = document.getElementById('cadastroTelefone').value.trim();
+            if (!nome || !telefone) {
+                mostrarSnackbar('❌ Preencha nome e WhatsApp');
+                return;
+            }
+            if (veiculosTemp.length === 0) {
+                mostrarSnackbar('❌ Adicione pelo menos um veículo');
+                return;
+            }
+            if (clienteEditandoId) {
+                const index = clientes.findIndex(c => c.id == clienteEditandoId);
+                if (index !== -1) {
+                    const veiculosAntigos = clientes[index].veiculos;
+                    const novosVeiculos = veiculosTemp.map(v => {
+                        const veiculoAntigo = veiculosAntigos.find(va => va.id == v.id);
+                        return { ...v, servicos: veiculoAntigo ? veiculoAntigo.servicos : [] };
+                    });
+                    clientes[index] = { ...clientes[index], nome: nome, telefone: telefone, veiculos: novosVeiculos };
+                    mostrarSnackbar('✅ Cliente atualizado com sucesso!');
+                }
+                cancelarEdicao();
+            } else {
+                clientes.push({
+                    id: Date.now(),
+                    nome: nome,
+                    telefone: telefone,
+                    veiculos: veiculosTemp.map(v => ({ ...v, servicos: [] }))
+                });
+                mostrarSnackbar('✅ Cliente cadastrado com sucesso!');
+                document.getElementById('cadastroNome').value = '';
+                document.getElementById('cadastroTelefone').value = '';
+                veiculosTemp = [];
+                renderizarVeiculosCadastro();
+            }
+            localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+            renderizarHistoricoServicos();
+            renderizarDashboard();
+            renderizarFinanceiro();
+            renderizarListaClientesCadastro();
+            atualizarDatalistClientes();
+            atualizarDatalistClientesOrc();
+        }
+
+        function excluirCliente(clienteId) {
+            if (confirm('🗑️ Tem certeza que deseja excluir este cliente e todos os seus serviços?')) {
+                clientes = clientes.filter(c => c.id != clienteId);
+                localStorage.setItem("tmcar_clientes_final", JSON.stringify(clientes));
+                mostrarSnackbar('🗑️ Cliente excluído!');
+                renderizarHistoricoServicos();
+                renderizarDashboard();
+                renderizarFinanceiro();
+                renderizarListaClientesCadastro();
+                atualizarDatalistClientes();
+                atualizarDatalistClientesOrc();
+                if (document.getElementById('modalDetalhes').classList.contains('active')) {
+                    fecharModalDetalhes();
+                }
+            }
+        }
+
+        function fecharModalDetalhes() { document.getElementById('modalDetalhes').classList.remove('active'); }
+        function fecharModalEditarServico() { document.getElementById('modalEditarServico').classList.remove('active'); servicoEditando = null; }
+        function fecharModalNovoServico() { document.getElementById('modalNovoServico').classList.remove('active'); }
+        function abrirConfiguracoes() { mostrarSnackbar('Configurações em breve'); }
+
+        // Inicialização
+        function init() {
+            renderizarHistoricoServicos();
+            renderizarDashboard();
+            renderizarFinanceiro();
+            renderizarListaClientesCadastro();
+            renderizarContas();
+            atualizarDatalistClientes();
+            atualizarDatalistClientesOrc();
+            renderizarListaOrcamentos();
+            setupClienteOrcamentoListener();
+        }
+        init();
+    </script>
+</body>
+</html>
